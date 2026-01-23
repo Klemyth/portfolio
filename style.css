@@ -7,7 +7,7 @@
   text-decoration: none;
   border: none;
   outline: none;
-  font-family:'Poppins', sans serif;
+  font-family: 'Noto Sans', sans-serif; /* use imported font */
 }
 
 html{
@@ -16,19 +16,21 @@ html{
 
 body{
   width: 100%;
-  height: 100vh;
+  min-height: 100vh; /* allow pages to grow on mobile */
   overflow-x: hidden;
   background-color: black;
   color: white;
 }
 
+/* header: keep full-bleed but use responsive inner padding */
 header{
   margin-top: 20px;
   position: fixed;
   top: 0;
   left: 0;
+  right: 0;
   width: 100%;
-  padding: 1rem 9%;
+  padding: 1rem clamp(1rem, 4vw, 4rem); /* responsive horizontal padding */
   background-color: transparent;
   filter: drop-shadow(10px);
   display: flex;
@@ -37,25 +39,29 @@ header{
   z-index: 100;
 }
 
-.logo{
-  font-size: 3rem;
-  color: #FFB22C;
-  font-weight: 800;
-  cursor: pointer;
-  transition: 0.5s ease;
+/* nav container: center links and allow wrapping on narrow screens */
+nav{
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(1.6rem, 3vw, 4rem); /* responsive gap */
+  padding: 0;
+  flex-wrap: wrap; /* allow links to wrap on small screens */
 }
 
-.logo:hover{
-  transform: scale(1.1);
-}
-
+/* responsive link sizing */
 nav a{
-  font-size: 1.8rem;
+  font-size: clamp(1.4rem, 1.6vw, 1.8rem);
   color: white;
-  margin-left: 4rem;
+  margin-left: 0;
   font-weight: 500;
   transition: 0.3s ease;
   border-bottom: 3px solid transparent;
+  white-space: nowrap; /* avoid breaking individual links */
 }
 
 nav a:hover,
@@ -76,6 +82,7 @@ nav a.active{
     padding: 1rem solid;
     background-color: #161616;
     border-top: 0.1rem solid rgba(0,0,0,0.1);
+    gap: 0; /* mobile menu uses block links */
   }
 
   nav .active{
@@ -96,38 +103,55 @@ nav a.active{
   }
 }
 
+/* fix section syntax and make padding responsive */
 section{
-  min-height: 100vh
-  padding 5rem 9% 5rem;
+  min-height: 100vh;
+  padding: 5rem clamp(1rem, 5vw, 9%) 5rem;
 }
 
-/* Restore circular profile image appearance */
+/* Home layout: flexible and wraps on small screens */
+.home{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(2rem, 4vw, 6rem);
+  flex-wrap: wrap;
+  padding-top: 6rem; /* room for fixed header */
+}
+
+/* Restore circular profile image appearance but make it responsive */
 .home-img{
-  position: relative; /* enable absolute-positioned overlay */
-  border-radius: 50%;
-  overflow: hidden; /* keep overlay and image within the circular frame */
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  flex: 0 0 auto;
+  width: min(36vw, 360px); /* responsive width cap */
+  max-width: 100%;
 }
 .home-img img{
-  position: relative;
-  width: 32vw;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
   margin-top: 2rem;
-  border-radius: 50%;
+  border-radius: 0.8rem;
+  border: 0.8rem solid #FFB22C;
   box-shadow: 0 0 25px solid #FFB22C;
   cursor: pointer;
-  transition: 0.2s linear;
+  transition: transform 0.2s linear;
 }
 
+/* Ensure content column is flexible */
 .home-content{
-  flex: 1 1 auto; /* allow paragraph/content to grow/shrink */
-}
-.home-img{
-  flex: 0 0 auto; /* keep image size fixed so gap remains consistent */
+  flex: 1 1 380px; /* grow/shrink with a sensible minimum */
+  min-width: 260px;
 }
 
+/* Responsive typography */
 .home .home-content h1{
-  font-size: 6rem;
+  font-size: clamp(3.6rem, 5vw, 6rem);
   font-weight: 700;
-  margin-bottom: 1.3;
+  margin-bottom: 1.3rem;
 }
 
 span{
@@ -135,10 +159,11 @@ span{
 }
 
 .home-content h3{
-  font-size: 4rem;
-  margin-bottom: 1rem;
+  font-size: clamp(2rem, 3.2vw, 4rem);
+  margin-bottom: clamp(1.6rem, 3vw, 4rem); /* ensure clear space between h3 and paragraph */
   font-weight: 700;
 }
+
 /* Portrait-style image: taller, with yellow border */
 .home-img{
   position: relative; /* enable absolute-positioned overlay */
@@ -216,6 +241,12 @@ span{
   cursor: pointer;
 }
 
+/* Ensure prominent buttons are clickable above overlays */
+.btn{
+  position: relative;
+  z-index: 101;
+}
+
 .btn:hover{
     transform: scale3d(1.03);
   background-color: #FFB22C;
@@ -224,13 +255,14 @@ span{
 }
 
 .typing-text{
-    font-size: 34px;
+    font-size: clamp(1.6rem, 2.4vw, 3.4rem);
     font-weight: 600;
-    min-width: 280px;
+    min-width: 180px;
 }
 
 .typing-text span{
     position: relative;
+    display: inline-block; /* ensure pseudo-elements align with the text and don't create layout issues */
 }
 
 .typing-text span::before{
@@ -241,19 +273,23 @@ span{
 
 .typing-text span::after{
     content: "";
-    background-color: black;
     position: absolute;
-    width: calc(100% + 8px);
+    top: 0;
+    right: -8px;
+    width: 0;                    /* don't cover the text */
     height: 100%;
-    border-left: 3px solid black;
-    right: -8;
-    animation: cursor 0.6s infinite;
+    background: transparent;     /* keep text visible */
+    border-left: 3px solid transparent; /* start transparent, animate to yellow */
+    pointer-events: none;
+    animation: cursor 0.8s steps(1,end) infinite;
 }
 
+/* animate only the cursor color so text is never hidden */
 @keyframes cursor{
-    to{
-    border-left: 3px solid #FFB22C;
-    }
+    0%   { border-left-color: transparent; }
+    49%  { border-left-color: transparent; }
+    50%  { border-left-color: #FFB22C; }
+    100% { border-left-color: transparent; }
 }
 
 @keyframes words{
@@ -282,8 +318,11 @@ span{
 
 @media(max-width:995px){
     .home{
-        flex-direction: column;
-        margin: 5rem 4rem;
+        margin: 5rem 2rem;
+    }
+
+    .home-img{
+      width: 70vw;
     }
 
     .home .home-content h3{
@@ -295,12 +334,11 @@ span{
     }
 
     .home-img img{
-    width: 70vw;
-    height: auto; /* let height adjust on small screens */
-    margin-top: 4rem;
+      width: 100%;
+      height: auto;
+      margin-top: 4rem;
     }
 
-    /* make the mask larger on small screens so it still covers the embedded letters */
     .img-mask{
       top: 1.6rem;
       right: 1.6rem;
@@ -308,6 +346,347 @@ span{
       height: 4rem;
       border-radius: 0.8rem;
     }
+}
 
-    /* name overlay removed */
+/* reset the paragraph so it no longer overlaps the heading; make spacing and type more readable */
+.home-content p{
+  margin-top: 0;       /* remove negative offset/overlap */
+  transform: none;     /* ensure no transforms remain */
+  line-height: 1.65;
+  font-size: clamp(1rem, 1.6vw, 1.6rem);
+  margin-bottom: 1.6rem;
+}
+
+/* Contact section: center message, flex on mobile, and enlarge by 15px */
+.contact-section{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(5rem + 30px) clamp(1rem, 5vw, 9%);
+  box-sizing: border-box;
+}
+.contact-section .container{
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.contact-section p{
+  margin: 1rem 0;
+  /* add 15px (1.5rem at 62.5% base) to the site's base paragraph sizing */
+  font-size: calc(clamp(1rem, 1.6vw, 1.6rem) + 1.5rem);
+  line-height: 1.6;
+  color: white;
+}
+
+@media (max-width: 600px){
+  .contact-section{
+    padding: calc(4rem + 30px) 2rem;
+    flex-direction: column;
+  }
+  .contact-section p{
+    /* slightly reduce the added size on very small screens */
+    font-size: calc(clamp(1rem, 1.6vw, 1.6rem) + 1rem);
+  }
+}
+
+/* Skills section styling: center and enlarge text, responsive columns */
+.skills-section{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(5rem + 30px) clamp(1rem, 5vw, 9%);
+  box-sizing: border-box;
+}
+.skills-section .container{
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center; /* center heading and list */
+}
+.skills-section h1{
+  font-size: clamp(2.8rem, 4vw, 4.4rem);
+  margin-bottom: 1.6rem;
+  color: white;
+}
+.skills-list{
+  list-style: decimal inside;
+  padding: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: 1fr; /* single column by default */
+  font-size: clamp(1.8rem, 1.9vw, 2.0rem); /* larger list text */
+  line-height: 1.6;
+  color: white;
+  justify-items: center; /* center each list item */
+  text-align: center;
+  max-width: 900px;
+}
+.skills-list li{
+  padding: 0.2rem 0;
+}
+.skills-list li strong{
+  color: #FFB22C;
+}
+
+@media (min-width: 768px){
+  .skills-list{
+    grid-template-columns: 1fr 1fr; /* two columns on wider screens */
+    gap: 2rem;
+    font-size: clamp(1.8rem, 1.6vw, 1.9rem);
+  }
+}
+
+@media (max-width: 420px){
+  .skills-list{
+    font-size: 1.4rem;
+  }
+}
+
+/* Education section: match skills layout (centered, larger, responsive) */
+.education-section{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(5rem + 30px) clamp(1rem, 5vw, 9%);
+  box-sizing: border-box;
+}
+.education-section .container{
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.education-section h1{
+  font-size: clamp(2.8rem, 4vw, 4.4rem);
+  margin-bottom: 1.6rem;
+  color: white;
+}
+.education-list{
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: 1fr; /* single column on small screens */
+  font-size: clamp(1.8rem, 1.9vw, 2.0rem);
+  line-height: 1.6;
+  color: white;
+  justify-items: center;
+  text-align: center;
+  max-width: 900px;
+}
+.education-list li{
+  padding: 0.2rem 0;
+}
+.education-list li strong{
+  color: #FFB22C;
+}
+
+@media (min-width: 768px){
+  .education-list{
+    grid-template-columns: 1fr 1fr; /* two columns on wider screens */
+    gap: 2rem;
+    font-size: clamp(1.8rem, 1.6vw, 1.9rem);
+  }
+}
+
+@media (max-width: 420px){
+  .education-list{
+    font-size: 1.4rem;
+  }
+}
+
+/* Experience section: match skills/education layout (centered, larger, responsive) */
+.experience-section{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(5rem + 30px) clamp(1rem, 5vw, 9%);
+  box-sizing: border-box;
+}
+.experience-section .container{
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.experience-section h1{
+  font-size: clamp(2.8rem, 4vw, 4.4rem);
+  margin-bottom: 1.6rem;
+  color: white;
+}
+.experience-list{
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: 1fr;
+  font-size: clamp(1.8rem, 1.9vw, 2.0rem);
+  line-height: 1.6;
+  color: white;
+  justify-items: center;
+  text-align: center;
+  max-width: 900px;
+}
+.experience-list li{
+  padding: 0.2rem 0;
+}
+.experience-list li strong{
+  color: #FFB22C;
+}
+
+@media (min-width: 768px){
+  .experience-list{
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    font-size: clamp(1.8rem, 1.6vw, 1.9rem);
+  }
+}
+
+@media (max-width: 420px){
+  .experience-list{
+    font-size: 1.4rem;
+  }
+}
+
+/* Case Study Page Styling */
+.case-study-section{
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(6rem + 30px) clamp(1rem, 5vw, 9%);
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+.case-study-section .container{
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+.case-study-section h1{
+  font-size: clamp(2.8rem, 4vw, 4.4rem);
+  margin-bottom: 0.5rem;
+  color: white;
+}
+.case-study-section .subtitle{
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+  color: #FFB22C;
+  margin-bottom: 2rem;
+  font-weight: 600;
+}
+.case-study-content{
+  line-height: 1.8;
+  color: #e0e0e0;
+}
+.case-study-content h2{
+  font-size: clamp(2rem, 2.5vw, 2.6rem);
+  color: #FFB22C;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+.case-study-content h3{
+  font-size: clamp(1.6rem, 1.8vw, 1.8rem);
+  color: white;
+  margin-top: 1.2rem;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+.case-study-content p{
+  font-size: clamp(1.6rem, 1.7vw, 1.7rem);
+  margin-bottom: 1rem;
+}
+.feature-list,
+.skills-applied,
+.outcome-list{
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem 0;
+}
+.feature-list li,
+.skills-applied li,
+.outcome-list li{
+  font-size: clamp(1.5rem, 1.6vw, 1.6rem);
+  padding: 0.5rem 0 0.5rem 2rem;
+  position: relative;
+  color: #e0e0e0;
+}
+.feature-list li:before,
+.skills-applied li:before,
+.outcome-list li:before{
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: #FFB22C;
+  font-weight: bold;
+}
+.solution-grid{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+@media (min-width: 768px){
+  .solution-grid{
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.solution-item{
+  padding: 1.5rem;
+  border-left: 4px solid #FFB22C;
+  background-color: rgba(255, 178, 44, 0.05);
+  border-radius: 0.4rem;
+}
+.solution-item h3{
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+.solution-item p{
+  margin-bottom: 0;
+  font-size: clamp(1.5rem, 1.6vw, 1.6rem);
+}
+.cta-buttons{
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+.btn-secondary{
+  background-color: transparent;
+  color: #FFB22C;
+  border: 2px solid #FFB22C;
+}
+.btn-secondary:hover{
+  background-color: #FFB22C;
+  color: black;
+}
+
+/* Case Study Link in Experience List */
+.case-study-link{
+  color: #FFB22C;
+  text-decoration: none;
+  transition: 0.3s ease;
+  font-size: clamp(1.4rem, 1.5vw, 1.6rem);
+}
+.case-study-link:hover{
+  text-decoration: underline;
+}
+
+@media (max-width: 600px){
+  .case-study-section{
+    padding: calc(4rem + 30px) 1rem;
+  }
+  .case-study-content h2{
+    margin-top: 1.5rem;
+  }
+  .cta-buttons{
+    flex-direction: column;
+  }
+  .cta-buttons .btn{
+    width: 100%;
+    text-align: center;
+  }
 }
